@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Form</title>
+    <style>
+        body{
+            text-align: center;
+            display:flex;
+            gap: 40px; 
+            padding: 40px;
+        }
+        form { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 10px; 
+            width: 300px; 
+        }
+        #profile-display { 
+            border: 1px solid #ddd; 
+            padding: 20px; 
+            border-radius: 10px; 
+            width: 250px; 
+            text-align: center; 
+            display: none; 
+        }
+        #profile-display img { 
+            width: 100%; 
+            border-radius: 50%; 
+        }
+    </style>
+</head>
+<body>
+    <form id="form">
+        <h2>Create a Profile</h2>
+        <input type="text" id="name" placeholder="Name" required>
+        <input type="url" id="imageUrl" placeholder="IMAGE-URL" required>
+        <input type="date" id="dob" required>
+        <textarea name="bio" id="bio" cols="50" rows="5" placeholder="Bio" required></textarea>
+        <button type="submit">Generate Card</button>
+    </form>
+    <div id="profile-display">
+        <img id="cardImage" src="" alt="Profile">
+        <h2 id="cardName"></h2>
+        <p id="cardBio"></p>
+    </div>
+    <script>
+        document.getElementById('form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                name: document.getElementById('name').value,
+                bio: document.getElementById('bio').value,
+                imageUrl: document.getElementById('imageUrl').value
+            };
+
+            // Send POST request to backend
+            const response = await fetch('/create-profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+
+            const data = await response.json();
+            // Update UI with the returned data
+            if (data.success) {
+                document.getElementById('cardName').innerText = data.profile.name;
+                document.getElementById('cardBio').innerText = data.profile.bio;
+                document.getElementById('cardImage').src = data.profile.imageUrl;
+                document.getElementById('profile-display').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
